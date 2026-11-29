@@ -1,43 +1,29 @@
 # Adaptive Model Escalation
 
-A portable AI-coding skill for **dynamic model selection** across Codex, Claude Code and API-driven development workflows.
+[English README](./README.en.md) | [English Skill](./SKILL.en.md)
 
-**Principle:** select the best *currently available and verified* model for each task. Do not pin model versions indefinitely, assume a just-announced model is superior, or invent provider-specific reasoning settings.
+Codex・Claude CodeなどのAI駆動開発で、**実行時点で利用可能な最適モデル**と推論強度を選択するスキルです。
 
-## Features
+「最新モデル＝最高性能」とは判断せず、利用可能性、開発タスクの成功率、ツール互換性、速度、コストを評価します。モデルIDの固定や、未対応の推論パラメータの指定を避けます。
 
-- Runtime model discovery and compatibility checks
-- Five-level escalation based on failures and task complexity
-- Supported-effort mapping for each provider
-- Cross-model architecture review at high severity
-- Cost, latency and test-outcome-informed model ranking
-- Safe fallbacks and documented human handoff
-
-## Skill installation
-
-Copy [SKILL.md](./SKILL.md) into your agent's supported skill directory, using the filename and directory conventions required by that environment. Invoke it when selecting models or escalating coding tasks. The skill is a **policy document**, not a background service, automatic benchmark runner or CLI model switcher; actual discovery and switching require compatible tooling.
-
-## Escalation
-
-| Level | Use case | Selection policy |
+## 5段階の運用
+| Level | 状況 | 選択方針 |
 | --- | --- | --- |
-| 1 | Routine implementation | Reliable, cost-efficient coding model |
-| 2 | First failed attempt/test | Debugging-capable model, more reasoning |
-| 3 | Two failures on same root issue | Strong reasoning/debugging model |
-| 4 | Architecture or specification conflict | Best available architecture model |
-| 5 | Critical decision or continued failure | Strongest verified model, independent review and human arbitration if unresolved |
+| 1 | 通常実装 | コスト効率と成功率に優れたモデル |
+| 2 | 初回の失敗・テストNG | 推論強度を上げて原因分析 |
+| 3 | 同一原因で2回失敗 | 高度なデバッグモデルに昇格 |
+| 4 | 仕様・設計・アーキテクチャ上の矛盾 | 最上位の設計推論モデル |
+| 5 | 重大裁定・複合矛盾・反復失敗 | 最高性能モデル＋独立レビュー。解決不能なら人間が判断 |
 
-The skill checks supported effort values at runtime; generic labels such as “Max” are not universal API parameters.
+## 導入
+[SKILL.md](./SKILL.md) を利用するエージェントのスキル用ディレクトリに配置してください。配置先・モデル切替方法は利用環境に依存します。このスキルは運用方針であり、単独でAPIに接続してモデルを自動更新する実行プログラムではありません。
 
-## Documentation
+## 基本ルール
+- 実行時に公式情報およびCLI/APIの利用可能モデルを確認
+- プロバイダー固有の対応する推論強度に変換
+- 失敗履歴とテスト結果を次段階へ引き継ぐ
+- 同じ原因の無意味な再試行はしない
+- Level 4以上で可能なら別モデル・別プロバイダーによる独立検証
+- 選定根拠・実行結果・コストを記録
 
-- [Japanese README](./README.ja.md)
-- [Model discovery](./references/model-discovery.md)
-- [Escalation policy](./references/escalation-policy.md)
-- [Evaluation policy](./references/evaluation-policy.md)
-- [Codex example](./examples/codex.md)
-- [Claude Code example](./examples/claude-code.md)
-
-## License
-
-MIT. See [LICENSE](./LICENSE).
+[English](./README.en.md) | [ライセンス](./LICENSE)
