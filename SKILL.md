@@ -1,46 +1,49 @@
 ---
 name: adaptive-model-escalation
-description: Select the best currently available coding model and reasoning effort for each task, escalating on failures, architecture issues, and critical decisions. Use for Codex, Claude Code, and multi-model AI development workflows.
+description: AI駆動開発において実行時点で利用可能な最適モデルと推論強度を選択し、失敗・設計問題・重大裁定に応じて段階的に昇格する。
 ---
 
 # Adaptive Model Escalation
 
-## Goal
-Choose the best *currently accessible* model for the task, not the model with the newest release date or highest price. Do not hardcode model IDs or presume reasoning-level support.
+[English version](./SKILL.en.md)
 
-## At task start
-1. Determine the execution environment (Codex, Claude Code, API, hosted agent), available providers, permissions, latency and budget limits.
-2. Discover supported models and effort values from the active CLI/API or its authoritative documentation. If network access is unavailable, use the verified local model list and state its age.
-3. Exclude unavailable, retired, incompatible, rate-limited and unauthorized models. Never invent model identifiers.
-4. Rank eligible models using task-relevant evidence: code/test success, reasoning accuracy, architecture ability, tool support, context capacity, latency, and cost. Prefer measured performance on the repository over marketing or nominal generation.
-5. Select model and supported effort; log rationale, source of availability data and timestamp.
+## 基本原則
+最新という理由だけでモデルを採用しない。タスクに対して実際に利用可能な最適モデルを選択する。モデルIDや推論設定を固定・推測しない。
 
-## Escalation policy
-| Level | Trigger | Selection | Effort |
-| --- | --- | --- | --- |
-| 1 | Routine implementation | Best value reliable coding model | Low equivalent |
-| 2 | First failure or failing test | Same or stronger model for diagnosis | Medium equivalent |
-| 3 | Two failures on same root issue | Strong reasoning/debugging model; reassess cause | High equivalent |
-| 4 | Specification, architecture, or design conflict | Best available architecture/reasoning model | Highest practical supported effort |
-| 5 | Critical arbitration, compounded contradictions, repeated failure after Level 4 | Top verified model plus independent cross-model critique when possible | Highest supported effort |
+## 実行開始時
+1. Codex、Claude Code、APIなどの実行環境、利用権限、予算、速度制約を確認する。
+2. CLI/APIのモデル一覧と公式ドキュメントから対応モデル・推論設定を確認する。ネットワークが使えない場合は検証済みローカル情報を利用し、情報の鮮度を明示する。
+3. 廃止済み、非対応、利用権限のないモデルを除外する。
+4. 実装成功率、推論精度、設計能力、ツール互換性、コンテキスト容量、速度、コストで評価する。対象リポジトリでの実測を優先する。
+5. 選択モデル、推論強度、根拠、確認日時を記録する。
 
-Use the *actual* effort enum exposed by the provider; Low/Medium/High/Extra High/Max are policy labels, not assumed API values. If effort is unsupported, choose a compatible mode rather than sending invalid parameters.
+## 5段階のエスカレーション
 
-## Workflow
-- Capture original requirements, acceptance tests, changed files, tool outputs, failed attempts, hypotheses and constraints.
-- Classify each failure by root cause; retries of unchanged inputs without new evidence are prohibited.
-- Escalate immediately to Level 4 for architecture or specification conflicts, regardless of retry count.
-- At Level 4–5, seek independent review with another model/provider when accessible and meaningful; compare testable claims rather than voting.
-- Run applicable tests after changes. Record results, limitations, model/effort selection, latency and estimated cost.
-- Never silently modify requirements, bypass safety controls, expose secrets or deploy to production to make tests pass.
-- If unresolved at Level 5, stop repetitive edits and request a human decision with evidence and alternatives.
-- Reset to Level 1 for a new independent task, not midway through the same unresolved root issue.
+| Level | 条件 | 選択基準 | 推論強度 |
+|---|---|---|---|
+| 1 | 通常実装 | 費用対効果に優れた実装モデル | Low相当 |
+| 2 | 初回失敗・テストNG | 原因分析に適した同等以上のモデル | Medium相当 |
+| 3 | 同一原因で2回失敗 | 高度な推論・デバッグモデル | High相当 |
+| 4 | 仕様・設計・アーキテクチャの問題 | 最適な設計推論モデル | 実用上の最高強度 |
+| 5 | 重大裁定・複合矛盾・反復失敗 | 最高性能の検証済みモデルと可能な場合の独立レビュー | 対応する最高強度 |
 
-## Model refresh
-At every new session or execution, refresh the eligible model set when supported and inexpensive. Revalidate when a model becomes unavailable, a capability changes, or a materially better candidate appears. A model release alone does not justify automatic promotion: verify tool compatibility and performance first. Cache only for operational efficiency, with a freshness indicator.
+推論強度は概念上の分類であり、実際の設定値はプロバイダーの対応値に変換する。非対応の値を送信しない。
 
-## Fallback
-On capacity, rate-limit or provider failure, pick the next eligible model at the same required capability tier. Never downgrade below critical safety or reasoning requirements without explicit disclosure and approval.
+## 運用
+- 要件、受入テスト、変更差分、失敗履歴、仮説、制約を引き継ぐ。
+- 根本原因を分類し、新たな根拠のない同一リトライを禁止する。
+- 設計・仕様の矛盾は失敗回数に関係なくLevel 4へ直接昇格する。
+- Level 4以上では可能かつ有用な場合、別モデル・別プロバイダーによる独立検証を実施する。
+- 変更後はテストを実施し、結果、制約、モデル、推論強度、時間、概算コストを記録する。
+- テスト合格のために要件を無断変更したり、安全制御を迂回したり、秘密情報を公開したり、本番環境へ無断デプロイしたりしない。
+- Level 5で解決できない場合は反復修正を停止し、根拠と代替案を添えて人間に裁定を求める。
+- 独立した新規タスクではLevel 1に戻す。同一の未解決問題ではリセットしない。
 
-## Reporting
-Include: selected model and effort (when known), availability evidence, policy level, trigger, tests/results, and escalation/fallback decisions. Clearly distinguish intended design from executed/verified behavior.
+## モデル情報の更新
+新規セッション・実行ごとに可能な範囲で利用可能モデルを再確認する。利用不可、機能変更、有力な後継モデルの登場時には再評価する。新モデルは互換性と性能を検証してから採用する。キャッシュには確認日時を付ける。
+
+## フォールバック
+障害やレート制限時は同等の必要能力を満たす次善モデルを選択する。重大な安全性・推論要件を下回る場合は明示し、承認なしに続行しない。
+
+## 報告
+選択モデル、推論強度、利用可否の根拠、Level、昇格理由、テスト結果、フォールバックを記録する。設計上の方針と実際に検証した動作を区別する。
