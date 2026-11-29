@@ -41,3 +41,8 @@ The skill checks supported effort values at runtime; generic labels such as “M
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+
+## Standalone operation
+
+No custom program is required. The skill directs the agent to use native model discovery, selection and escalation capabilities. Actual automatic switching depends on host support and permissions; otherwise the agent provides verified switching instructions.
