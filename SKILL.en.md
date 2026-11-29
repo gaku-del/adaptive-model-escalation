@@ -44,3 +44,17 @@ On capacity, rate-limit or provider failure, pick the next eligible model at the
 
 ## Reporting
 Include: selected model and effort (when known), availability evidence, policy level, trigger, tests/results, and escalation/fallback decisions. Clearly distinguish intended design from executed/verified behavior.
+
+
+## Mandatory standalone skill execution protocol
+
+This SKILL.md is the only required skill artifact. Do not require a custom CLI, external scripts, extra runtimes or background services. Treat the following as execution steps at task start and after failures, not merely advice.
+
+1. Use native host tools to inspect the current model, available models, supported effort values and switching permissions. Prefer native model catalogs and CLI help; consult official documentation as needed. Never retrieve or expose credentials.
+2. Classify the task into levels 1–5 and select the best eligible model and supported effort. Never invent identifiers or settings.
+3. If the host permits switching, use its native model-switching mechanism. Delegate to a model-selectable subagent if supported and appropriate. If authorized native CLI invocation is available, start a separate execution with the requirements and failure history. Verify syntax against actual CLI help.
+4. If switching is unavailable, never claim that it occurred. Provide the recommended model, effort and verified switching instructions; wait for user action if required. Continue with the current model only when safe, disclosing the limitation.
+5. Run applicable tests with native tools. Track failures of the same root issue in the conversation and reselect according to the five-level policy. Stop if level 5 remains unresolved.
+6. Report the selection, actual model when verifiable, effort, test outcomes and escalation rationale. Reset to level 1 for independent new tasks.
+
+Do not make unauthorized configuration changes, elevate permissions, incur additional charges, transfer credentials or recursively launch agents. Respect existing data-handling constraints when delegating across providers.
